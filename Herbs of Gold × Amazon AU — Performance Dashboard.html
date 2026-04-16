@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Herbs of Gold × Amazon AU — Performance Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --blue:       #0074D9;
+      --blue-glow:  rgba(0, 116, 217, 0.25);
+      --blue-faint: rgba(0, 116, 217, 0.08);
+      --red:        #FF4444;
+      --amber:      #FFB020;
+      --green:      #00C97A;
+      --bg:         #080C14;
+      --surface:    #0D1320;
+      --surface2:   #111825;
+      --border:     rgba(255,255,255,0.07);
+      --text:       #E8EDF5;
+      --muted:      #7A8499;
+      --white:      #FFFFFF;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: radial-gradient(circle, rgba(0,116,217,0.12) 1px, transparent 1px);
+      background-size: 28px 28px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      top: -120px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 700px;
+      height: 300px;
+      background: radial-gradient(ellipse, rgba(0,116,217,0.18) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .wrapper {
+      position: relative;
+      z-index: 1;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 36px 28px 60px;
+    }
+
+    /* ── HEADER ───────────────────────────────────────────────────────── */
+    header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .brand-title { font-family: 'Syne', sans-serif; }
+
+    .brand-title h1 {
+      font-size: clamp(24px, 4vw, 36px);
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      line-height: 1.1;
+    }
+
+    .brand-title h1 span { color: var(--blue); }
+
+    .brand-title p {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 400;
+      letter-spacing: 0.02em;
+    }
+
+    .date-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--blue-faint);
+      border: 1px solid var(--blue);
+      color: var(--blue);
+      font-family: 'Syne', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border-radius: 100px;
+    }
+
+    .date-badge::before {
+      content: '';
+      width: 6px; height: 6px;
+      background: var(--blue);
+      border-radius: 50%;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: 0.4; transform: scale(0.7); }
+    }
+
+    /* ── SECTION LABEL ────────────────────────────────────────────────── */
+    .section-label {
+      font-family: 'Syne', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* ── SUMMARY BULLETS ──────────────────────────────────────────────── */
+    .summary-bar {
+      background: var(--surface);
+      border: 1px solid rgba(0,116,217,0.35);
+      border-radius: 16px;
+      padding: 22px 26px;
+      margin-bottom: 28px;
+      animation: fadeUp 0.4s ease both;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .summary-bar::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--blue), rgba(0,116,217,0.2), transparent);
+    }
+
+    .summary-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .summary-header-icon { font-size: 18px; }
+
+    .summary-header-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--blue);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .summary-bullets {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px 32px;
+      list-style: none;
+    }
+
+    @media (max-width: 700px) { .summary-bullets { grid-template-columns: 1fr; } }
+
+    .summary-bullets li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .bullet-dot {
+      flex-shrink: 0;
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      margin-top: 5px;
+    }
+
+    .dot-blue  { background: var(--blue); }
+    .dot-green { background: var(--green); }
+    .dot-red   { background: var(--red); }
+    .dot-amber { background: var(--amber); }
+
+    .summary-bullets li strong { color: var(--white); font-weight: 600; }
+
+    /* ── KPI GRID ─────────────────────────────────────────────────────── */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+
+    @media (max-width: 900px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 500px) { .kpi-grid { grid-template-columns: 1fr; } }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 20px 18px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.2s, transform 0.2s;
+      animation: fadeUp 0.5s ease both;
+    }
+
+    .kpi-card:hover {
+      border-color: rgba(0,116,217,0.35);
+      transform: translateY(-2px);
+    }
+
+    .kpi-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--blue), transparent);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .kpi-card:hover::before { opacity: 1; }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .kpi-value {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(20px, 2.5vw, 26px);
+      font-weight: 700;
+      color: var(--white);
+      line-height: 1;
+      letter-spacing: -0.5px;
+    }
+
+    .kpi-card.alert-red  { border-color: rgba(255,68,68,0.3); }
+    .kpi-card.alert-red::before  { background: linear-gradient(90deg, var(--red), transparent); opacity: 1; }
+    .kpi-card.alert-red .kpi-value  { color: var(--red); }
+
+    .kpi-card.alert-amber { border-color: rgba(255,176,32,0.3); }
+    .kpi-card.alert-amber::before { background: linear-gradient(90deg, var(--amber), transparent); opacity: 1; }
+    .kpi-card.alert-amber .kpi-value { color: var(--amber); }
+
+    .kpi-card.highlight .kpi-value { color: var(--blue); }
+
+    .kpi-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-top: 8px;
+      padding: 3px 8px;
+      border-radius: 100px;
+    }
+
+    .status-red   { background: rgba(255,68,68,0.12);  color: var(--red); }
+    .status-amber { background: rgba(255,176,32,0.12); color: var(--amber); }
+    .status-green { background: rgba(0,201,122,0.12);  color: var(--green); }
+    .status-blue  { background: var(--blue-faint);     color: var(--blue); }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .kpi-card:nth-child(1)  { animation-delay: 0.05s; }
+    .kpi-card:nth-child(2)  { animation-delay: 0.10s; }
+    .kpi-card:nth-child(3)  { animation-delay: 0.15s; }
+    .kpi-card:nth-child(4)  { animation-delay: 0.20s; }
+    .kpi-card:nth-child(5)  { animation-delay: 0.25s; }
+    .kpi-card:nth-child(6)  { animation-delay: 0.30s; }
+    .kpi-card:nth-child(7)  { animation-delay: 0.35s; }
+    .kpi-card:nth-child(8)  { animation-delay: 0.40s; }
+    .kpi-card:nth-child(9)  { animation-delay: 0.45s; }
+    .kpi-card:nth-child(10) { animation-delay: 0.50s; }
+    .kpi-card:nth-child(11) { animation-delay: 0.55s; }
+    .kpi-card:nth-child(12) { animation-delay: 0.60s; }
+
+    /* ── TWO-COLUMN LAYOUT ────────────────────────────────────────────── */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1.05fr;
+      gap: 20px;
+      margin-bottom: 32px;
+    }
+
+    @media (max-width: 800px) { .two-col { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      animation: fadeUp 0.5s ease 0.5s both;
+    }
+
+    /* ── PRODUCT TABLE ────────────────────────────────────────────────── */
+    .product-table { width: 100%; border-collapse: collapse; }
+
+    .product-table thead th {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 0 8px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .product-table thead th:last-child { text-align: right; }
+
+    .product-table tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background 0.15s;
+    }
+
+    .product-table tbody tr:last-child { border-bottom: none; }
+    .product-table tbody tr:hover { background: var(--blue-faint); }
+
+    .product-table tbody td {
+      padding: 11px 8px;
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .product-table tbody td:last-child {
+      text-align: right;
+      font-family: 'Syne', sans-serif;
+      font-weight: 600;
+      color: var(--white);
+      font-size: 13px;
+    }
+
+    .rank-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px; height: 22px;
+      border-radius: 6px;
+      font-family: 'Syne', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .rank-1     { background: rgba(0,116,217,0.2); color: var(--blue); }
+    .rank-2     { background: rgba(255,255,255,0.07); color: var(--muted); }
+    .rank-3     { background: rgba(255,255,255,0.07); color: var(--muted); }
+    .rank-other { background: transparent; color: var(--muted); font-size: 12px; }
+
+    .product-name {
+      max-width: 220px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .top-three { color: var(--white) !important; font-weight: 500; }
+
+    .bar-wrap  { width: 80px; height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+    .bar-fill  { height: 100%; background: var(--blue); border-radius: 2px; transition: width 1s ease; }
+
+    /* ── CHART ────────────────────────────────────────────────────────── */
+    .chart-wrap { position: relative; height: 280px; }
+
+    /* ── PRIORITY ACTIONS ─────────────────────────────────────────────── */
+    .actions-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 32px;
+    }
+
+    @media (max-width: 900px) { .actions-grid { grid-template-columns: 1fr; } }
+
+    .action-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      animation: fadeUp 0.5s ease 0.7s both;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .action-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 14px;
+      pointer-events: none;
+    }
+
+    .action-card.red   { border-color: rgba(255,68,68,0.25); }
+    .action-card.amber { border-color: rgba(255,176,32,0.25); }
+    .action-card.red::after   { box-shadow: inset 0 0 40px rgba(255,68,68,0.04); }
+    .action-card.amber::after { box-shadow: inset 0 0 40px rgba(255,176,32,0.04); }
+
+    .action-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 100px;
+      margin-bottom: 12px;
+    }
+
+    .pill-red   { background: rgba(255,68,68,0.15);  color: var(--red);   border: 1px solid rgba(255,68,68,0.3); }
+    .pill-amber { background: rgba(255,176,32,0.15); color: var(--amber); border: 1px solid rgba(255,176,32,0.3); }
+
+    .action-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--white);
+      margin-bottom: 8px;
+      line-height: 1.3;
+    }
+
+    .action-body {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* ── FOOTER ───────────────────────────────────────────────────────── */
+    footer {
+      margin-top: 40px;
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+
+    footer span { color: var(--blue); }
+  </style>
+</head>
+<body>
+<div class="wrapper">
+
+  <!-- HEADER -->
+  <header>
+    <div class="brand-title">
+      <h1>Herbs of Gold <span>× Amazon AU</span></h1>
+      <p>Performance Dashboard &nbsp;·&nbsp; All figures in AUD</p>
+    </div>
+    <div>
+      <div class="date-badge">April 1–14, 2026</div>
+    </div>
+  </header>
+
+  <!-- OVERALL SUMMARY (TOP) -->
+  <div class="summary-bar">
+    <div class="summary-header">
+      <span class="summary-header-icon">💡</span>
+      <span class="summary-header-title">Summary</span>
+    </div>
+    <ul class="summary-bullets">
+      <li>
+        <span class="bullet-dot dot-blue"></span>
+        <span>Strong MTD revenue of <strong>A$23,656.70</strong> across <strong>644 units</strong> and <strong>560 orders</strong> in the first 14 days of April.</span>
+      </li>
+      <li>
+        <span class="bullet-dot dot-green"></span>
+        <span>Conversion rate is healthy at <strong>17.70%</strong> across 17,413 page views, with an avg selling price of <strong>A$36.73</strong>.</span>
+      </li>
+      <li>
+        <span class="bullet-dot dot-blue"></span>
+        <span><strong>Triple Strength Omega-3</strong> has overtaken Ubiquinol as the #1 revenue driver at <strong>A$3,052</strong> for the period.</span>
+      </li>
+      <li>
+        <span class="bullet-dot dot-blue"></span>
+        <span>Top 3 products — Omega-3, Ubiquinol, L-Theanine — account for <strong>A$7,421 (31.4%)</strong> of total revenue.</span>
+      </li>
+      <li>
+        <span class="bullet-dot dot-red"></span>
+        <span><strong>Buy Box win rate is critically low at 18.17%</strong> — the brand is losing the Buy Box over 81% of the time.</span>
+      </li>
+      <li>
+        <span class="bullet-dot dot-red"></span>
+        <span><strong>In-stock rate dropped sharply to 92.74%</strong>, a −3.8pp decline from yesterday, risking OOS on key SKUs.</span>
+      </li>
+      <li>
+        <span class="bullet-dot dot-amber"></span>
+        <span>TACoS has risen to <strong>17.31%</strong> (from 15.15% on Apr 1–8) and ROAS has softened to <strong>2.37×</strong> — ad efficiency needs review.</span>
+      </li>
+      <li>
+        <span class="bullet-dot dot-amber"></span>
+        <span>Both the Buy Box and in-stock issues require <strong>immediate action</strong> to protect April momentum. 🌟</span>
+      </li>
+    </ul>
+  </div>
+
+  <!-- KPI GRID -->
+  <div class="section-label">Key Metrics</div>
+  <div class="kpi-grid">
+
+    <div class="kpi-card highlight">
+      <div class="kpi-label">Total Sales</div>
+      <div class="kpi-value">A$23,656.70</div>
+      <div class="kpi-status status-blue">↑ MTD</div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-label">Units Sold</div>
+      <div class="kpi-value">644</div>
+      <div class="kpi-status status-blue">560 orders</div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-label">Page Views</div>
+      <div class="kpi-value">17,413</div>
+      <div class="kpi-status status-blue">17.70% CVR</div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-label">Avg Selling Price</div>
+      <div class="kpi-value">A$36.73</div>
+      <div class="kpi-status status-green">Stable</div>
+    </div>
+
+    <div class="kpi-card alert-red">
+      <div class="kpi-label">Buy Box %</div>
+      <div class="kpi-value">18.17%</div>
+      <div class="kpi-status status-red">⚠ Critical</div>
+    </div>
+
+    <div class="kpi-card alert-red">
+      <div class="kpi-label">In-Stock Rate</div>
+      <div class="kpi-value">92.74%</div>
+      <div class="kpi-status status-red">↓ −3.8pp</div>
+    </div>
+
+    <div class="kpi-card alert-amber">
+      <div class="kpi-label">TACoS</div>
+      <div class="kpi-value">17.31%</div>
+      <div class="kpi-status status-amber">↑ Rising</div>
+    </div>
+
+    <div class="kpi-card alert-amber">
+      <div class="kpi-label">ROAS</div>
+      <div class="kpi-value">2.37×</div>
+      <div class="kpi-status status-amber">↓ Softening</div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-label">Ad Spend</div>
+      <div class="kpi-value">A$4,095.81</div>
+      <div class="kpi-status status-blue">Sponsored</div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-label">Ad Sales</div>
+      <div class="kpi-value">A$9,697.10</div>
+      <div class="kpi-status status-blue">Attributed</div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-label">Conversion Rate</div>
+      <div class="kpi-value">17.70%</div>
+      <div class="kpi-status status-green">Strong</div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-label">Orders</div>
+      <div class="kpi-value">560</div>
+      <div class="kpi-status status-blue">14-day total</div>
+    </div>
+
+  </div>
+
+  <!-- PRODUCTS + CHART -->
+  <div class="two-col">
+
+    <div class="panel">
+      <div class="section-label">Top 10 Products by Revenue</div>
+      <table class="product-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Product</th>
+            <th></th>
+            <th>Sales</th>
+          </tr>
+        </thead>
+        <tbody id="product-tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="panel">
+      <div class="section-label">Revenue by Product</div>
+      <div class="chart-wrap">
+        <canvas id="productChart"></canvas>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- PRIORITY ACTIONS -->
+  <div class="section-label">Priority Actions</div>
+  <div class="actions-grid">
+
+    <div class="action-card red">
+      <div class="action-pill pill-red">🔴 Critical</div>
+      <div class="action-title">Buy Box at only 18.17%</div>
+      <div class="action-body">The brand is losing the Buy Box over 81% of the time — a persistent issue since launch. Urgently review competing seller pricing and take corrective action to reclaim Buy Box ownership.</div>
+    </div>
+
+    <div class="action-card red">
+      <div class="action-pill pill-red">🔴 Critical</div>
+      <div class="action-title">In-Stock dropped to 92.74%</div>
+      <div class="action-body">A sharp −3.8pp decline from yesterday. With top 3 SKUs driving 31.4% of revenue, any OOS event has outsized impact. Review inventory and expedite replenishment immediately.</div>
+    </div>
+
+    <div class="action-card amber">
+      <div class="action-pill pill-amber">🟡 Monitor</div>
+      <div class="action-title">TACoS rising to 17.31%</div>
+      <div class="action-body">Ad efficiency has softened — TACoS up from 15.15% on Apr 1–8, ROAS declining from 2.93× to 2.37×. Review bid strategy and campaign targeting to return toward the 15% target.</div>
+    </div>
+
+  </div>
+
+  <footer>
+    Generated by <span>Predict AI</span> &nbsp;·&nbsp; Pattern &nbsp;·&nbsp; April 14, 2026 &nbsp;·&nbsp; All figures in AUD
+  </footer>
+
+</div>
+
+<script>
+  const products = [
+    { name: 'Triple Strength Omega-3 – 150 Capsules', sales: 3052.00 },
+    { name: 'Ubiquinol 100mg – 60 Capsules',          sales: 2381.55 },
+    { name: 'L-Theanine 200mg – 30 Capsules',         sales: 1987.59 },
+    { name: 'Magnesium Night – 120 Tablets',           sales: 980.73  },
+    { name: 'Magnesium Citrate 900 – 120 Capsules',    sales: 793.68  },
+    { name: 'Iodine MAX – 60 Tablets',                 sales: 761.82  },
+    { name: 'Activated Folate 500 – 60 Capsules',      sales: 754.91  },
+    { name: 'Organic Iron MAX – 30 Capsules',           sales: 706.32  },
+    { name: "Men's Multi+ – 30 Tablets",               sales: 562.73  },
+    { name: 'Wormwood Clear – 28 Tablets',             sales: 544.09  },
+  ];
+
+  const maxSales = products[0].sales;
+  const tbody = document.getElementById('product-tbody');
+
+  products.forEach((p, i) => {
+    const rank = i + 1;
+    const isTop = rank <= 3;
+    const pct = Math.round((p.sales / maxSales) * 100);
+    const badgeClass = rank === 1 ? 'rank-1' : (rank <= 3 ? 'rank-2' : 'rank-other');
+    const formatted = 'A$' + p.sales.toLocaleString('en-AU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const shortName = p.name.length > 32 ? p.name.slice(0, 30) + '…' : p.name;
+
+    tbody.innerHTML += `
+      <tr>
+        <td><span class="rank-badge ${badgeClass}">${rank}</span></td>
+        <td><div class="product-name ${isTop ? 'top-three' : ''}" title="${p.name}">${shortName}</div></td>
+        <td><div class="bar-wrap"><div class="bar-fill" style="width:0%" data-width="${pct}%"></div></div></td>
+        <td>${formatted}</td>
+      </tr>`;
+  });
+
+  setTimeout(() => {
+    document.querySelectorAll('.bar-fill').forEach(el => { el.style.width = el.dataset.width; });
+  }, 300);
+
+  const shortLabels = products.map(p => {
+    const parts = p.name.split('–')[0].trim().replace('Herbs of Gold ', '').replace('Triple Strength ', '').trim();
+    return parts.length > 20 ? parts.slice(0, 18) + '…' : parts;
+  });
+
+  new Chart(document.getElementById('productChart').getContext('2d'), {
+    type: 'bar',
+    data: {
+      labels: shortLabels,
+      datasets: [{
+        label: 'Revenue (AUD)',
+        data: products.map(p => p.sales),
+        backgroundColor: products.map((_, i) => i === 0 ? 'rgba(0,116,217,0.85)' : i < 3 ? 'rgba(0,116,217,0.45)' : 'rgba(0,116,217,0.2)'),
+        borderColor: products.map((_, i) => i === 0 ? '#0074D9' : 'rgba(0,116,217,0.4)'),
+        borderWidth: 1,
+        borderRadius: 6,
+        borderSkipped: false,
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: { duration: 1000, easing: 'easeOutQuart' },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#0D1320',
+          borderColor: 'rgba(0,116,217,0.4)',
+          borderWidth: 1,
+          titleColor: '#E8EDF5',
+          bodyColor: '#7A8499',
+          callbacks: { label: ctx => ` A$${ctx.raw.toLocaleString('en-AU', { minimumFractionDigits: 2 })}` }
+        }
+      },
+      scales: {
+        x: {
+          grid: { color: 'rgba(255,255,255,0.04)' },
+          ticks: {
+            color: '#7A8499',
+            font: { family: 'DM Sans', size: 11 },
+            callback: v => 'A$' + (v >= 1000 ? (v / 1000).toFixed(1) + 'k' : v)
+          },
+          border: { color: 'rgba(255,255,255,0.07)' }
+        },
+        y: {
+          grid: { display: false },
+          ticks: { color: '#7A8499', font: { family: 'DM Sans', size: 11 } },
+          border: { color: 'rgba(255,255,255,0.07)' }
+        }
+      }
+    }
+  });
+</script>
+</body>
+</html>
